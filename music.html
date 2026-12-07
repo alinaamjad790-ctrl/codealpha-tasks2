@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Melody Music Player</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #21143f, #44245f, #251438);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            color: white;
+        }
+
+        .player {
+            width: 900px;
+            max-width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(15px);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #e5b9ff;
+        }
+
+        .logo span {
+            color: #ff9fcf;
+        }
+
+        .tagline {
+            color: #c9b8db;
+            font-size: 13px;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 35px;
+        }
+
+        .left {
+            text-align: center;
+        }
+
+        .album {
+            width: 250px;
+            height: 250px;
+            max-width: 100%;
+            aspect-ratio: 1;
+            margin: 0 auto 25px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff9fcf, #a98bff, #6b45b8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 40px rgba(220, 155, 255, 0.3);
+            position: relative;
+        }
+
+        .album::before {
+            content: "";
+            position: absolute;
+            width: 85%;
+            height: 85%;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .album::after {
+            content: "";
+            position: absolute;
+            width: 60%;
+            height: 60%;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .disc {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: #2a1940;
+            border: 12px solid #d6b4ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 25px;
+            z-index: 1;
+        }
+
+        .playing {
+            animation: rotate 8s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .song-title {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .artist {
+            color: #c9b8db;
+            font-size: 15px;
+        }
+
+        .right {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 25px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #e5b9ff;
+        }
+
+        .time {
+            display: flex;
+            justify-content: space-between;
+            color: #c9b8db;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+            accent-color: #d6a4ff;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: Arial;
+        }
+
+        .control-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 18px;
+        }
+
+        .control-btn:hover {
+            background: #a98bff;
+            transform: scale(1.1);
+        }
+
+        .play-btn {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff9fcf, #a98bff);
+            color: #251438;
+            font-size: 25px;
+            box-shadow: 0 5px 20px rgba(255, 159, 207, 0.25);
+        }
+
+        .play-btn:hover {
+            transform: scale(1.08);
+        }
+
+        .volume-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            color: #e5b9ff;
+        }
+
+        .playlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .playlist-header h3 {
+            font-size: 18px;
+        }
+
+        .playlist-header span {
+            font-size: 12px;
+            color: #c9b8db;
+        }
+
+        .song-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.04);
+            transition: 0.3s;
+        }
+
+        .song-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .song-item.active {
+            background: linear-gradient(90deg, #704b91, #9b6db2);
+            border: 1px solid #c99cff;
+        }
+
+        .song-number {
+            color: #d6b4ff;
+            font-size: 14px;
+            width: 20px;
+        }
+
+        .song-details {
+            flex: 1;
+        }
+
+        .song-details h4 {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .song-details p {
+            font-size: 12px;
+            color: #c9b8db;
+        }
+
+        .song-duration {
+            font-size: 12px;
+            color: #c9b8db;
+        }
+
+        .autoplay {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #c9b8db;
+        }
+
+        .autoplay input {
+            accent-color: #d6a4ff;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 12px;
+            color: #a995bd;
+        }
+
+        @media (max-width: 700px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .player {
+                padding: 20px;
+            }
+
+            .album {
+                width: 200px;
+            }
+
+            .right {
+                padding: 18px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="player">
+
+        <div class="header">
+            <div class="logo">Melo<span>dy.</span></div>
+            <div class="tagline">Your music, your mood.</div>
+        </div>
+
+        <div class="content">
+
+            <!-- LEFT SIDE -->
+
+            <div class="left">
+
+                <div class="album" id="album">
+                    <div class="disc">♫</div>
+                </div>
+
+                <h2 class="song-title" id="title">
+                    Song One
+                </h2>
+
+                <p class="artist" id="artist">
+                    Sample Artist
+                </p>
+
+                <audio id="audio"></audio>
+
+                <div style="margin-top:25px;">
+
+                    <div class="time">
+                        <span id="current">0:00</span>
+                        <span id="duration">0:00</span>
+                    </div>
+
+                    <input type="range" id="progress"
+                    min="0" max="100" value="0">
+
+                </div>
+
+                <div class="controls">
+
+                    <button class="control-btn"
+                    onclick="previousSong()">|◀</button>
+
+                    <button class="play-btn"
+                    id="playBtn"
+                    onclick="playPause()">▶</button>
+
+                    <button class="control-btn"
+                    onclick="nextSong()">▶|</button>
+
+                </div>
+
+                <div class="volume-box">
+                    <span>Volume</span>
+
+                    <input type="range" id="volume"
+                    min="0" max="1" step="0.01" value="1">
+                </div>
+
+            </div>
+
+            <!-- RIGHT SIDE -->
+
+            <div class="right">
+
+                <div class="playlist-header">
+                    <h3 class="section-title">My Playlist</h3>
+                    <span id="songCount">3 Songs</span>
+                </div>
+
+                <div id="playlist"></div>
+
+                <div class="autoplay">
+                    <input type="checkbox" id="autoplay">
+                    <label for="autoplay">
+                        Autoplay next song
+                    </label>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="footer">
+            Enjoy every beat with Melody Music Player
+        </div>
+
+    </div>
+
+    <script>
+
+        // Music collection
+
+        let songs = [
+
+            {
+                title: "Song One",
+                artist: "Sample Artist",
+                src: "Navjot Ahuja - Khat (Official Audio).mp3"
+            },
+
+            {
+                title: "Song Two",
+                artist: "Sample Artist",
+                src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+            },
+
+            {
+                title: "Song Three",
+                artist: "Sample Artist",
+                src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
+            }
+
+        ];
+
+        let audio = document.getElementById("audio");
+        let title = document.getElementById("title");
+        let artist = document.getElementById("artist");
+        let playBtn = document.getElementById("playBtn");
+        let progress = document.getElementById("progress");
+        let current = document.getElementById("current");
+        let duration = document.getElementById("duration");
+        let volume = document.getElementById("volume");
+        let playlist = document.getElementById("playlist");
+        let autoplay = document.getElementById("autoplay");
+        let album = document.getElementById("album");
+
+        let songIndex = 0;
+
+        // Convert seconds into minutes
+
+        function formatTime(seconds) {
+
+            if (!Number.isFinite(seconds)) {
+                return "0:00";
+            }
+
+            let min = Math.floor(seconds / 60);
+            let sec = Math.floor(seconds % 60);
+
+            return min + ":" + String(sec).padStart(2, "0");
+        }
+
+        // Load song
+
+        function loadSong(index) {
+
+            songIndex = index;
+
+            audio.src = songs[songIndex].src;
+
+            title.innerHTML = songs[songIndex].title;
+            artist.innerHTML = songs[songIndex].artist;
+
+            current.innerHTML = "0:00";
+            duration.innerHTML = "0:00";
+            progress.value = 0;
+
+            showPlaylist();
+        }
+
+        // Play music
+
+        function playSong() {
+
+            audio.play().then(function() {
+
+                playBtn.innerHTML = "❚❚";
+                album.classList.add("playing");
+
+            }).catch(function() {
+
+                playBtn.innerHTML = "▶";
+
+            });
+
+        }
+
+        // Play and pause
+
+        function playPause() {
+
+            if (audio.paused) {
+
+                playSong();
+
+            } else {
+
+                audio.pause();
+                playBtn.innerHTML = "▶";
+                album.classList.remove("playing");
+
+            }
+
+        }
+
+        // Next song
+
+        function nextSong() {
+
+            songIndex++;
+
+            if (songIndex >= songs.length) {
+                songIndex = 0;
+            }
+
+            loadSong(songIndex);
+            playSong();
+
+        }
+
+        // Previous song
+
+        function previousSong() {
+
+            songIndex--;
+
+            if (songIndex < 0) {
+                songIndex = songs.length - 1;
+            }
+
+            loadSong(songIndex);
+            playSong();
+
+        }
+
+        // Show playlist
+
+        function showPlaylist() {
+
+            playlist.innerHTML = "";
+
+            for (let i = 0; i < songs.length; i++) {
+
+                let song = document.createElement("div");
+
+                song.className = "song-item";
+
+                if (i === songIndex) {
+                    song.className = "song-item active";
+                }
+
+                song.innerHTML =
+                    '<span class="song-number">' +
+                    (i + 1) +
+                    '</span>' +
+
+                    '<div class="song-details">' +
+                    '<h4>' + songs[i].title + '</h4>' +
+                    '<p>' + songs[i].artist + '</p>' +
+                    '</div>' +
+
+                    '<span class="song-duration" id="time' +
+                    i + '">--:--</span>';
+
+                song.onclick = function() {
+
+                    loadSong(i);
+                    playSong();
+
+                };
+
+                playlist.appendChild(song);
+
+            }
+
+        }
+
+        // Update duration
+
+        audio.addEventListener("loadedmetadata", function() {
+
+            duration.innerHTML = formatTime(audio.duration);
+
+            let songTime = document.getElementById("time" + songIndex);
+
+            if (songTime) {
+                songTime.innerHTML = formatTime(audio.duration);
+            }
+
+        });
+
+        // Update progress bar
+
+        audio.addEventListener("timeupdate", function() {
+
+            if (audio.duration) {
+
+                progress.value =
+                    (audio.currentTime / audio.duration) * 100;
+
+                current.innerHTML = formatTime(audio.currentTime);
+
+            }
+
+        });
+
+        // Change song position
+
+        progress.addEventListener("input", function() {
+
+            if (audio.duration) {
+
+                audio.currentTime =
+                    (progress.value / 100) * audio.duration;
+
+            }
+
+        });
+
+        // Volume control
+
+        volume.addEventListener("input", function() {
+
+            audio.volume = volume.value;
+
+        });
+
+        // Autoplay next song
+
+        audio.addEventListener("ended", function() {
+
+            playBtn.innerHTML = "▶";
+            album.classList.remove("playing");
+
+            if (autoplay.checked) {
+
+                nextSong();
+
+            }
+
+        });
+
+        // Update play button when audio pauses
+
+        audio.addEventListener("pause", function() {
+
+            playBtn.innerHTML = "▶";
+            album.classList.remove("playing");
+
+        });
+
+        // Start first song
+
+        loadSong(0);
+
+    </script>
+
+</body>
+</html>
